@@ -1,11 +1,20 @@
 # Python
 __pycache__/
 *.py[cod]
+*.so
 .venv/
 venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
 
 # Secrets
 .env
+.env.*
+!.env.example
+.envrc
 
 # Terraform
 .terraform/
@@ -13,9 +22,20 @@ venv/
 *.tfstate.*
 tfplan*
 *.tfvars
+crash.log
+override.tf
+override.tf.json
 
 # ML
 mlruns/
+*.pkl
+*.joblib
+.ipynb_checkpoints/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
 
 # IDE
 .vscode/
@@ -24,3 +44,6 @@ mlruns/
 # OS
 .DS_Store
 Thumbs.db
+
+# Other
+.ruff_cache/
