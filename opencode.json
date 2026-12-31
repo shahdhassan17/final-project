@@ -1,0 +1,34 @@
+{
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      },
+      "terraform": {
+        "type": "local",
+        "command": [
+          "docker",
+          "run",
+          "-i",
+          "--rm",
+          "hashicorp/terraform-mcp-server",
+          "--toolsets=registry"
+        ]
+      },
+      "grafana": {
+        "type": "local",
+        "command": [
+          "uvx",
+          "mcp-grafana",
+          "--disable-write"
+        ],
+        "environment": {
+          "GRAFANA_URL": "{env:GRAFANA_URL}",
+          "GRAFANA_SERVICE_ACCOUNT_TOKEN": "{env:GRAFANA_SERVICE_ACCOUNT_TOKEN}"
+        },
+        "enabled": true
+      }
+    }
+  }
+}

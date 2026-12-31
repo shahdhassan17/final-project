@@ -47,3 +47,9 @@ Thumbs.db
 
 # Other
 .ruff_cache/
+
+# Ignore downloaded third-party agent skills (reinstallable via skills-lock.json)
+.agents/skills/
+
+# Ignore OpenCode local dependencies if generated
+.opencode/node_modules/
