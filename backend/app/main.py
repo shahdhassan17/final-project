@@ -47,5 +47,3 @@ def database_health_check():
         status_code=503,
         detail="Database connection failed",
     )
-
-

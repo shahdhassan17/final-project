@@ -14,4 +14,4 @@ class Requirement(Base):
     expected_users = Column(Integer, nullable=False)
 
     budget = Column(Float, nullable=False)
-
+    
