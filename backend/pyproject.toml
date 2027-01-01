@@ -9,6 +9,7 @@ dependencies = [
     "pydantic>=2.9",
     "pydantic-settings>=2.5",
     "python-dotenv>=1.0",
+    "checkov>=3.4.20",
 ]
 
 # Application run from source (app/ on PYTHONPATH / --app-dir), not installed.

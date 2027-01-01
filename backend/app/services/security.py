@@ -4,6 +4,7 @@ Run Checkov over a Terraform directory or a saved plan and return a pass/fail ve
 with reasons.
 
     checkov -d infra/terraform -o json
+    checkov -f main.tf --framework terraform -o json
     checkov -f tfplan.json --framework terraform_plan -o json
 
 Only the check IDs listed in CHECKOV_BLOCKING_CHECKS block a plan (for example SSH open
@@ -64,7 +65,21 @@ def blocking_ids() -> tuple[str, ...]:
 def _command(target: Path) -> list[str]:
     if target.is_dir():
         return ["checkov", "-d", str(target), "-o", "json"]
-    # A saved plan needs the terraform_plan framework explicitly.
+    if target.suffix == ".tf":
+        # A single HCL file is scanned with the terraform framework.
+        # (The plan framework on raw HCL finds nothing and would pass
+        # silently — verified by a real scan smoke test.)
+        return [
+            "checkov",
+            "-f",
+            str(target),
+            "--framework",
+            "terraform",
+            "-o",
+            "json",
+        ]
+    # Anything else is treated as a saved plan JSON, which needs the
+    # terraform_plan framework explicitly.
     return [
         "checkov",
         "-f",
@@ -119,7 +134,8 @@ def run(
     blocking: tuple[str, ...] | None = None,
     timeout: int = 300,
 ) -> SecurityReport:
-    """Return the security verdict for a Terraform directory or a saved plan file."""
+    """Return the security verdict for a Terraform directory, a single
+    .tf file, or a saved plan file."""
     path = Path(target).expanduser().resolve()
     if not path.exists():
         raise FileNotFoundError(f"nothing to scan at {path}")

@@ -80,8 +80,12 @@ def _parse(payload: dict) -> CostReport:
     )
 
 
-def breakdown(path: str | Path, *, timeout: int = 300) -> CostReport:
-    """I06: run Infracost over a plan file or a Terraform directory."""
+def breakdown(path: str | Path, *, timeout: int = 300, api_key: str | None = None) -> CostReport:
+    """I06: run Infracost over a plan file or a Terraform directory.
+
+    The API key comes from ``api_key`` when given (e.g. app settings),
+    otherwise from the INFRACOST_API_KEY environment variable.
+    """
     target = Path(path).expanduser().resolve()
     if not target.exists():
         raise FileNotFoundError(f"nothing to price at {target}")
@@ -89,18 +93,24 @@ def breakdown(path: str | Path, *, timeout: int = 300) -> CostReport:
         raise RuntimeError(
             "infracost is not installed. See https://www.infracost.io/docs/#quick-start"
         )
-    if not os.getenv("INFRACOST_API_KEY"):
+    if api_key is None:
+        api_key = os.getenv("INFRACOST_API_KEY")
+    if not api_key:
         raise RuntimeError(
             "INFRACOST_API_KEY is not set. Create a free key at "
             "https://dashboard.infracost.io and put it in .env"
         )
 
+    # Pass the key via the subprocess environment so an explicitly given
+    # api_key (e.g. from app settings, not the process env) reaches the binary.
+    env = {**os.environ, "INFRACOST_API_KEY": api_key}
     try:
         proc = subprocess.run(
             ["infracost", "breakdown", "--path", str(target), "--format", "json"],
             capture_output=True,
             text=True,
             timeout=timeout,
+            env=env,
         )
     except subprocess.TimeoutExpired as exc:
         raise RuntimeError(f"infracost timed out after {timeout}s") from exc
