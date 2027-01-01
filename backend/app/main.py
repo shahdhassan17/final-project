@@ -1,16 +1,50 @@
-"""EvoOps backend.
 
-Placeholder app. The backend owner adds the real endpoints here:
-  POST /requirements            (I01)
-  POST /plans/{id}/approve      (I07)
-  POST /plans/{id}/reject       (I07)
-"""
+from fastapi import FastAPI, HTTPException
+from sqlalchemy import text
 
-from fastapi import FastAPI
+from app.db.session import Base, engine
+from app.models.requirements import Requirement
+from app.api.requirements import router as requirements_router
 
-app = FastAPI(title="EvoOps", version="0.1.0")
+app = FastAPI(
+    title="EvoOps API",
+    description="Backend API for the EvoOps platform",
+    version="0.1.0",
+)
+
+Base.metadata.create_all(bind=engine)
+
+app.include_router(requirements_router)
+
+
+@app.get("/")
+def root():
+    return {
+        "message": "Welcome to EvoOps API",
+        "status": "running",
+    }
 
 
 @app.get("/health")
-def health() -> dict:
-    return {"status": "ok"}
+def health_check():
+    return {
+        "status": "healthy",
+    }
+
+
+@app.get("/health/db")
+def database_health_check():
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+
+        return {
+            "status": "healthy",
+            "database": "connected",
+        }
+
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail="Database connection failed",
+        )
