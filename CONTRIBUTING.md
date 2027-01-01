@@ -30,8 +30,11 @@ Example: `feat(I05): block plans with SSH open to 0.0.0.0/0`
 
 ## Terraform and AWS
 
-- **Only one person applies at a time.** Remote state is out of scope, so the state file
-  is local: whoever runs `apply` owns `terraform.tfstate` and must not lose it mid-run.
+- **Only one person applies at a time.** Per the spec (Phase 2, §8.8), live
+  applies use remote state with locking and encryption; until that is
+  configured, local state is only for `plan`/validation work, whoever runs
+  `apply` owns `terraform.tfstate`, and nothing is applied to real AWS
+  without an approval bound to the exact plan hash.
 - Everyone else runs `plan` only.
 - One workspace per environment (`baseline`, `candidate`), and `env` goes into every
   resource name so the two never collide.
@@ -42,18 +45,24 @@ Example: `feat(I05): block plans with SSH open to 0.0.0.0/0`
 
 ## Local setup
 
+Python and dependencies are managed by [uv](https://docs.astral.sh/uv/)
+(workspace root, Python 3.12 pinned in `.python-version`, exact versions in
+`uv.lock`). There are no `requirements.txt` files any more.
+
 ```bash
-make install     # venv + deps + pre-commit hooks
-make run         # API on http://127.0.0.1:8000
-make test
-make lint
+uv sync --all-packages   # venv + all member deps (backend + demo-app)
+uv run pytest
+uv run ruff check .
+make run         # uv run uvicorn app.main:app --app-dir backend --reload
 ```
 
-Copy `.env.example` to `.env` and fill it in. `.env` is never committed.
+`make install` additionally installs the pre-commit hooks. On Windows use
+the `uv …` commands directly in PowerShell. Copy `.env.example` to `.env`
+and fill it in. `.env` is never committed.
 
 ## The tools
 
-- Cost and security checks need `checkov` (`pip install checkov`) and `infracost`
-  (see https://www.infracost.io/docs/#quick-start). Infracost needs a free API key in
-  `INFRACOST_API_KEY`.
+- Cost and security checks need `checkov` and `infracost` as external
+  binaries (not uv dependencies); run `make infra-check` to verify.
+  Infracost needs a free API key in `INFRACOST_API_KEY`.
 - Both work on plain `.tf` files, so you do not need an AWS account to develop them.

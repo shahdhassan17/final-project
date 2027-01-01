@@ -66,9 +66,13 @@ def _command(target: Path) -> list[str]:
         return ["checkov", "-d", str(target), "-o", "json"]
     # A saved plan needs the terraform_plan framework explicitly.
     return [
-        "checkov", "-f", str(target),
-        "--framework", "terraform_plan",
-        "-o", "json",
+        "checkov",
+        "-f",
+        str(target),
+        "--framework",
+        "terraform_plan",
+        "-o",
+        "json",
     ]
 
 
@@ -120,7 +124,9 @@ def run(
     if not path.exists():
         raise FileNotFoundError(f"nothing to scan at {path}")
     if shutil.which("checkov") is None:
-        raise RuntimeError("checkov is not installed. Run: pip install checkov")
+        raise RuntimeError(
+            "checkov is not installed. Install the checkov binary (see CONTRIBUTING.md)."
+        )
 
     blocking_set = set(blocking or blocking_ids())
     try:

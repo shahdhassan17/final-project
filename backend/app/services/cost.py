@@ -37,7 +37,7 @@ class CostReport:
 def _to_float(value: object) -> float:
     if value is None:
         return 0.0
-    if isinstance(value, (int, float)):
+    if isinstance(value, int | float):
         return float(value)
     try:
         return float(str(value).replace(",", "").strip())
@@ -160,13 +160,9 @@ def recommend(
             f"fits at {memory_fit_pct:.1f}% of {candidate_type}"
         )
     elif not cpu_ok:
-        reason = (
-            f"average CPU {avg_cpu_pct:.1f}% is above the {CPU_THRESHOLD_PCT:.0f}% threshold"
-        )
+        reason = f"average CPU {avg_cpu_pct:.1f}% is above the {CPU_THRESHOLD_PCT:.0f}% threshold"
     else:
-        reason = (
-            f"memory fits at {memory_fit_pct:.1f}%, above the {MEMORY_FIT_PCT:.0f}% limit"
-        )
+        reason = f"memory fits at {memory_fit_pct:.1f}%, above the {MEMORY_FIT_PCT:.0f}% limit"
 
     return {
         "recommendation": "downsize" if downsize else "keep",

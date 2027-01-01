@@ -22,7 +22,6 @@ REQUEST_LATENCY = Histogram(
 
 @app.middleware("http")
 async def track_metrics(request: Request, call_next):
-
     if request.url.path == "/metrics":
         return await call_next(request)
 
@@ -59,7 +58,6 @@ def work(
 ):
     if fail:
         raise HTTPException(status_code=500, detail="Simulated failure")
-
 
     end_time = time.perf_counter() + (duration_ms / 1000.0)
     counter = 0

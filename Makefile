@@ -1,27 +1,31 @@
-.PHONY: help install run test lint fmt clean
+.PHONY: help install run test lint fmt infra-check clean
 
 help:  ## show this help
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-10s %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-10s %s\n", $$1, $$2}' | sort
 
-install:  ## create .venv and install dependencies
-	python3 -m venv .venv
-	.venv/bin/pip install -U pip
-	.venv/bin/pip install -r backend/requirements.txt ruff pre-commit
-	.venv/bin/pre-commit install
+install:  ## sync uv workspace and install pre-commit hooks
+	uv sync --all-packages
+	uv run pre-commit install
 
 run:  ## run the API on :8000
-	.venv/bin/uvicorn app.main:app --reload --app-dir backend
+	uv run uvicorn app.main:app --reload --app-dir backend
 
 test:  ## run the test suite
-	.venv/bin/pytest
+	uv run pytest
 
 lint:  ## check style
-	.venv/bin/ruff check .
+	uv run ruff check .
 
 fmt:  ## format code
-	.venv/bin/ruff format .
-	.venv/bin/ruff check --fix .
+	uv run ruff format .
+	uv run ruff check --fix .
 
-clean:  ## remove caches and the venv
+infra-check:  ## verify external infra binaries are installed
+	@for t in terraform checkov infracost; do \
+		if command -v $$t >/dev/null 2>&1; then echo "ok:      $$t ($$(command -v $$t))"; \
+		else echo "MISSING: $$t — required for the infrastructure track; mock/local mode works without it"; fi; \
+	done
+
+clean:  ## remove caches and the venv (Unix shells; on Windows delete .venv manually)
 	rm -rf .venv .pytest_cache .ruff_cache
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +

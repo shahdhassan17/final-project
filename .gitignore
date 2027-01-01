@@ -53,3 +53,5 @@ Thumbs.db
 
 # Ignore OpenCode local dependencies if generated
 .opencode/node_modules/
+
+docs/decisions

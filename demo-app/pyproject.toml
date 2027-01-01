@@ -1,0 +1,14 @@
+[project]
+name = "demo-app"
+version = "0.1.0"
+description = "EvoOps demo workload application"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "prometheus-client>=0.21",
+]
+
+# Application run from source (app.py on PYTHONPATH), not installed.
+[tool.uv]
+package = false

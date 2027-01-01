@@ -1,4 +1,5 @@
 # Dev environment. The backend owner can change this freely (F03).
+# Build contexts are the repo root because uv workspace manifests live there.
 services:
   db:
     image: postgres:16-alpine
@@ -17,7 +18,9 @@ services:
       retries: 10
 
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgresql://evoops:change-me@db:5432/evoops}
     ports:
@@ -26,7 +29,14 @@ services:
       db:
         condition: service_healthy
     volumes:
-      - ./backend/app:/app/app
+      - ./backend/app:/app/backend/app
+
+  demo-app:
+    build:
+      context: .
+      dockerfile: demo-app/Dockerfile
+    ports:
+      - "8001:8000"
 
 volumes:
   pgdata:

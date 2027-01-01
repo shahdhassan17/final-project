@@ -9,14 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install
-        run: |
-          python -m pip install -U pip
-          pip install -r backend/requirements.txt ruff
+      - uses: astral-sh/setup-uv@v6
+      - name: Install (exact versions from uv.lock; Python from .python-version)
+        run: uv sync --frozen --all-packages
       - name: Lint
-        run: ruff check .
+        run: uv run ruff check .
       - name: Tests
-        run: pytest
+        run: uv run pytest
