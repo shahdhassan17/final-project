@@ -7,6 +7,7 @@ from app.models.requirements import Requirement
 from app.schemas.requirements import (
     RequirementCreate,
     RequirementResponse,
+    RequirementUpdate,
 )
 
 
@@ -80,3 +81,54 @@ def get_requirement(
         )
 
     return requirement
+
+
+# Update an existing requirement
+@router.put(
+    "/{requirement_id}",
+    response_model=RequirementResponse,
+)
+def update_requirement(
+    requirement_id: int,
+    requirement_data: RequirementUpdate,
+    db: Session = Depends(get_db),
+):
+    requirement = db.get(Requirement, requirement_id)
+
+    if requirement is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Requirement with ID {requirement_id} not found",
+        )
+
+    requirement.app_name = requirement_data.app_name
+    requirement.region = requirement_data.region
+    requirement.expected_users = requirement_data.expected_users
+    requirement.budget = requirement_data.budget
+
+    db.commit()
+    db.refresh(requirement)
+
+    return requirement
+
+# Delete an existing requirement
+@router.delete(
+    "/{requirement_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def delete_requirement(
+    requirement_id: int,
+    db: Session = Depends(get_db),
+):
+    requirement = db.get(Requirement, requirement_id)
+
+    if requirement is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Requirement with ID {requirement_id} not found",
+        )
+
+    db.delete(requirement)
+    db.commit()
+
+    return None
