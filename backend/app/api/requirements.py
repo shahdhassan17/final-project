@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -9,7 +11,6 @@ from app.schemas.requirements import (
     RequirementResponse,
     RequirementUpdate,
 )
-
 
 router = APIRouter(
     prefix="/requirements",
@@ -33,7 +34,7 @@ def get_db():
 )
 def create_requirement(
     requirement: RequirementCreate,
-    db: Session = Depends(get_db),
+    db: Annotated[Session, Depends(get_db)],
 ):
     db_requirement = Requirement(
         app_name=requirement.app_name,
@@ -55,7 +56,7 @@ def create_requirement(
     response_model=list[RequirementResponse],
 )
 def get_requirements(
-    db: Session = Depends(get_db),
+    db: Annotated[Session, Depends(get_db)],
 ):
     statement = select(Requirement)
     requirements = db.scalars(statement).all()
@@ -70,7 +71,7 @@ def get_requirements(
 )
 def get_requirement(
     requirement_id: int,
-    db: Session = Depends(get_db),
+    db: Annotated[Session, Depends(get_db)],
 ):
     requirement = db.get(Requirement, requirement_id)
 
@@ -91,7 +92,7 @@ def get_requirement(
 def update_requirement(
     requirement_id: int,
     requirement_data: RequirementUpdate,
-    db: Session = Depends(get_db),
+    db: Annotated[Session, Depends(get_db)],
 ):
     requirement = db.get(Requirement, requirement_id)
 
@@ -118,7 +119,7 @@ def update_requirement(
 )
 def delete_requirement(
     requirement_id: int,
-    db: Session = Depends(get_db),
+    db: Annotated[Session, Depends(get_db)],
 ):
     requirement = db.get(Requirement, requirement_id)
 

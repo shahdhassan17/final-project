@@ -2,9 +2,9 @@
 from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
 
-from app.db.session import Base, engine
-from app.models.requirements import Requirement
 from app.api.requirements import router as requirements_router
+from app.db.session import Base, engine
+from app.models.requirements import Requirement  # noqa: F401
 
 app = FastAPI(
     title="EvoOps API",
@@ -28,7 +28,7 @@ def root():
 @app.get("/health")
 def health_check():
     return {
-        "status": "healthy",
+        "status": "ok",
     }
 
 
@@ -43,8 +43,8 @@ def database_health_check():
             "database": "connected",
         }
 
-    except Exception:
+    except Exception as exc:
         raise HTTPException(
             status_code=503,
             detail="Database connection failed",
-        )
+        ) from exc
