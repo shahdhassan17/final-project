@@ -44,15 +44,29 @@ def build_features(data):
     return frame.dropna()
 
 
-def fit_model(train):
+def fit_model(train, features=None):
+    from sklearn.ensemble import IsolationForest
+
+    if features is None:
+        features = FEATURES
+
     model = IsolationForest(
-        n_estimators=300, contamination="auto", random_state=42, n_jobs=-1
+        n_estimators=300,
+        contamination="auto",
+        random_state=42,
+        n_jobs=-1,
     )
-    return model.fit(train[FEATURES])
 
+    return model.fit(train[features])
 
-def score(model, frame):
-    return pd.Series(-model.score_samples(frame[FEATURES]), index=frame.index)
+def score(model, frame, features=None):
+    if features is None:
+        features = FEATURES
+
+    return pd.Series(
+        -model.score_samples(frame[features]),
+        index=frame.index,
+    )
 
 
 def consecutive(raw, count):

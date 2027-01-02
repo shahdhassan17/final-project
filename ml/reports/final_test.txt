@@ -1,0 +1,19 @@
+FINAL TEST | threshold q95: 0.5453 | 3-of-5 | recovery 30 min
+
+=== Recovery period: 30 minutes ===
+Total incidents / notifications: 1
+Incidents overlapping the anomaly: 1
+Incident precision: 1.000
+Incident already open at anomaly start: yes
+Detection delay (new incidents only): not detected by a new incident
+Incident from 2014-02-24 00:12:00: post-anomaly duration 5005 minutes or more (still open when data ends)
+All incidents:
+  2014-02-24 00:12:00 -> STILL OPEN
+
+Point-level: precision 0.152 | recall 1.000 | F1 0.263
+Baseline (everything anomalous): precision 0.152 | F1 0.263
+
+TARGETS
+Event detected by a new incident: FAIL
+False incidents per day: 0.00 PASS
+Delay from change point: not detected FAIL
